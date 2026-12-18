@@ -354,7 +354,7 @@ function NashEquilibriaPNS(my_game,Optimizer,all_NE = true, just_pure =false, ti
             combinations_per_dimension = [Combinatorics.combinations(1:my_game.strat[i], s[i]) for i in 1:my_game.n]
             combined_combinations = collect(Iterators.product(combinations_per_dimension...))
             for supp in combined_combinations
-                OPT, U_opt, xOpt = FeasibilityProgram(my_game, supp, Optimizer,time_limit=time_limit-(time()-start_time))
+                OPT, U_opt, xOpt = FeasibilityProgram(my_game, supp, Optimizer,time_limit=time_stop-(time()-start_time))
                 # if there is an equilibrium it must be added
                 if OPT !="NaN"
                     push!(NE_u,U_opt)
