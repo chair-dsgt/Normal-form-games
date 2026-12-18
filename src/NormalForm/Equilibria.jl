@@ -354,7 +354,13 @@ function NashEquilibriaPNS(my_game,Optimizer,all_NE = true, just_pure =false, ti
             combinations_per_dimension = [Combinatorics.combinations(1:my_game.strat[i], s[i]) for i in 1:my_game.n]
             combined_combinations = collect(Iterators.product(combinations_per_dimension...))
             for supp in combined_combinations
-                OPT, U_opt, xOpt = FeasibilityProgram(my_game, supp, Optimizer,time_limit=time_stop-(time()-start_time))
+                # if we use a time limit than, when we go over it, we must stop
+                remaining = time_limit ? time_stop - (time() - start_time) : nothing
+                if remaining !== nothing && remaining <= 0
+                    return "TL", NE_u, NE_mixed
+                end
+
+                OPT, U_opt, xOpt = FeasibilityProgram(my_game, supp, Optimizer,time_limit=remaining)
                 # if there is an equilibrium it must be added
                 if OPT !="NaN"
                     push!(NE_u,U_opt)
@@ -363,10 +369,6 @@ function NashEquilibriaPNS(my_game,Optimizer,all_NE = true, just_pure =false, ti
                         stop_enumeration = true
                         break
                     end
-                end
-                # if we use a time limit than, when we go over it, we must stop
-                if time_limit && time()-start_time > time_stop
-                    return "TL", NE_u, NE_mixed
                 end
             end
             if stop_enumeration
@@ -384,7 +386,9 @@ max_abs_diff = t -> maximum(abs(t[i] - t[j]) for i in 1:length(t) for j in i+1:l
 function FeasibilityProgram(my_game,supp,Optimizer;time_limit=300.0)
     model = Model(Optimizer)
     set_silent(model)
-    set_time_limit_sec(model, time_limit)
+    if time_limit !== nothing && isfinite(time_limit)
+        set_time_limit_sec(model, time_limit)
+    end
     # MOI.set(model, MOI.NumberOfThreads(), 1)
 
     # Variables
