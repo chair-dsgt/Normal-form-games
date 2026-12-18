@@ -142,7 +142,7 @@ end
 
     Method using by Sandholm et al. (2005) extended to polymatrix games: Formulation 1
 """
-function NashEquilibria2(my_game,Optimizer,model="NaN",supp=[],y=[],v=[],x=[])
+function NashEquilibria2(my_game,Optimizer,model="NaN",supp=[],y=[],v=[],x=[],time_limit=nothing)
     if has_negative_entry(my_game.polymatrix)
         throw(ArgumentError("A polymatrix game must have no negative entries. A pre-processing is necessary"))
     end
@@ -153,7 +153,10 @@ function NashEquilibria2(my_game,Optimizer,model="NaN",supp=[],y=[],v=[],x=[])
         model = Model(Optimizer)
 
         set_silent(model)
-        set_time_limit_sec(model, 300.0)
+        
+        if ~isnothing(time_limit)
+            set_time_limit_sec(model, time_limit)
+        end
         # MOI.set(model, MOI.NumberOfThreads(), 1)
 
         # Variables
