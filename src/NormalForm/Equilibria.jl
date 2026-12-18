@@ -423,7 +423,7 @@ function FeasibilityProgram(my_game,supp,Optimizer;time_limit=300.0)
     if termination_status(model) == MOI.OPTIMAL && primal_status(model) == MOI.FEASIBLE_POINT
         # println("Model is solved and feasible and solving time is ",solve_time(model))
         return objective_value(model), value.(v), [value.(x[p]) for p in 1:my_game.n]
-    if termination_status(model) == MOI.TIME_LIMIT
+    elseif termination_status(model) == MOI.TIME_LIMIT
         return "TL", "TL", "TL"
     else
         # println("Model is not solved and/or not feasible.")
