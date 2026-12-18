@@ -354,7 +354,7 @@ function NashEquilibriaPNS(my_game,Optimizer,all_NE = true, just_pure =false, ti
             combinations_per_dimension = [Combinatorics.combinations(1:my_game.strat[i], s[i]) for i in 1:my_game.n]
             combined_combinations = collect(Iterators.product(combinations_per_dimension...))
             for supp in combined_combinations
-                OPT, U_opt, xOpt = FeasibilityProgram(my_game, supp, Optimizer)
+                OPT, U_opt, xOpt = FeasibilityProgram(my_game, supp, Optimizer,time_limit=time_limit-(time()-start-time))
                 # if there is an equilibrium it must be added
                 if OPT !="NaN"
                     push!(NE_u,U_opt)
@@ -381,10 +381,10 @@ end
 max_abs_diff = t -> maximum(abs(t[i] - t[j]) for i in 1:length(t) for j in i+1:length(t))
 
 # auxiliar function for the PNS method
-function FeasibilityProgram(my_game,supp,Optimizer)
+function FeasibilityProgram(my_game,supp,Optimizer,time_limit=300.0)
     model = Model(Optimizer)
     set_silent(model)
-    set_time_limit_sec(model, 300.0)
+    set_time_limit_sec(model, time_limit)
     # MOI.set(model, MOI.NumberOfThreads(), 1)
 
     # Variables
