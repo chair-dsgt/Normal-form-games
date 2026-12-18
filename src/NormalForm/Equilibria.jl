@@ -362,7 +362,9 @@ function NashEquilibriaPNS(my_game,Optimizer,all_NE = true, just_pure =false, ti
 
                 OPT, U_opt, xOpt = FeasibilityProgram(my_game, supp, Optimizer,time_limit=remaining)
                 # if there is an equilibrium it must be added
-                if OPT !="NaN"
+                if OPT == "TL"
+                    return "TL", NE_u, NE_mixed
+                elseif OPT !="NaN"
                     push!(NE_u,U_opt)
                     push!(NE_mixed,xOpt)
                     if all_NE==false
@@ -421,6 +423,8 @@ function FeasibilityProgram(my_game,supp,Optimizer;time_limit=300.0)
     if termination_status(model) == MOI.OPTIMAL && primal_status(model) == MOI.FEASIBLE_POINT
         # println("Model is solved and feasible and solving time is ",solve_time(model))
         return objective_value(model), value.(v), [value.(x[p]) for p in 1:my_game.n]
+    if termination_status(model) == MOI.TIME_LIMIT
+        return "TL", "TL", "TL"
     else
         # println("Model is not solved and/or not feasible.")
         return "NaN","NaN","NaN"
